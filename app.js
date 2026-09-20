@@ -5794,15 +5794,26 @@ function commitItemToInventory() {
     } else {
         appState.inventory.push(payloadItem);
         // New item — baseVersion 0 signals CREATE to the server
-        mutateState('COMMIT_ITEM', { itemId: itemId, baseVersion: 0 }).catch(function(err) {
+        var itemOpPromise = mutateState('COMMIT_ITEM', { itemId: itemId, baseVersion: 0 }).catch(function(err) {
             console.error('[commitItemToInventory] COMMIT_ITEM queue failed:', err);
+            return null;
         });
 
         if (isStock && payloadItem.stockEntries && payloadItem.stockEntries.length > 0) {
-            payloadItem.stockEntries.forEach(function(entry) {
-                queueStockEntryPut(itemId, entry, 0, entry.quantity).catch(function(err) {
+            // Queue each entry after the item op exists and record it as a
+            // dependency, so the server can never apply an entry before its
+            // item (it returns 'blocked' and the op is retried if it does).
+            var entryQueuePromises = payloadItem.stockEntries.map(function(entry) {
+                return itemOpPromise.then(function(itemOp) {
+                    return queueStockEntryPut(itemId, entry, 0, entry.quantity, itemOp && itemOp.opId);
+                }).catch(function(err) {
                     console.error('[commitItemToInventory] STOCKENTRYPUT queue failed:', err);
                 });
+            });
+            // Trigger a sync only after every child op is persisted so the item
+            // and its stock entries travel in the same push batch.
+            Promise.all(entryQueuePromises).then(function() {
+                triggerBackgroundSyncV3();
             });
         }
     }

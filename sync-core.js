@@ -56,6 +56,10 @@ var SYNC_ERROR_CODES = Object.freeze({
 
 var SYNC_TERMINAL_STATUSES = ['applied', 'duplicate'];
 
+// Non-terminal results are retried up to this many attempts before being left
+// in place (and surfaced in the pending count) for inspection.
+var SYNC_MAX_OP_RETRIES = 5;
+
 var COMPACTABLE_OP_TYPES = Object.freeze([
   SYNC_OP_TYPES.ITEM_PUT,
   SYNC_OP_TYPES.LOCATIONS_PUT,
@@ -235,6 +239,15 @@ function idbBatchUpdateStatus(opIds, newStatus) {
 function compactOrInsertVersionedOp(type, entityType, entityId, baseVersion, payload) {
   var identity = type + '|' + (entityType || '') + '|' + (entityId || '');
 
+  // Reserve the operation synchronously so its createdAt — and therefore its
+  // position in the outbox's createdAt index — reflects the caller's ordering.
+  // Previously buildOp ran inside the async idbGetOutboxOps() callback, so an
+  // ITEM_PUT was timestamped *after* child ops queued in the same synchronous
+  // turn (e.g. STOCK_ENTRY_PUT). The outbox is drained in createdAt order, which
+  // submitted the stock entry before the item existed and the server rejected
+  // it with ENTITY_NOT_FOUND.
+  var candidate = buildOp(type, entityType, entityId, baseVersion, payload, null);
+
   return idbGetOutboxOps().then(function(ops) {
     var pendingSame = (ops || []).filter(function(o) {
       return o.status === 'pending'
@@ -243,8 +256,7 @@ function compactOrInsertVersionedOp(type, entityType, entityId, baseVersion, pay
     });
 
     if (pendingSame.length === 0) {
-      var op = buildOp(type, entityType, entityId, baseVersion, payload, null);
-      return idbPutOutboxOp(op).then(function() { return op; });
+      return idbPutOutboxOp(candidate).then(function() { return candidate; });
     }
 
     pendingSame.sort(function(a, b) {
@@ -427,12 +439,12 @@ function queueItemDelete(itemId, baseVersion) {
   return queueOperation(SYNC_OP_TYPES.ITEM_DELETE, 'item', itemId, baseVersion, {});
 }
 
-function queueStockEntryPut(itemId, entry, baseVersion, initialQuantity) {
+function queueStockEntryPut(itemId, entry, baseVersion, initialQuantity, dependsOnOpId) {
   var payload = { itemId: itemId, entry: entry };
   if (baseVersion === 0 && initialQuantity !== undefined) {
     payload.initialQuantity = initialQuantity;
   }
-  return queueOperation(SYNC_OP_TYPES.STOCK_ENTRY_PUT, 'stock_entry', entry.id || '', baseVersion, payload);
+  return queueOperation(SYNC_OP_TYPES.STOCK_ENTRY_PUT, 'stock_entry', entry.id || '', baseVersion, payload, dependsOnOpId || null);
 }
 
 function queueStockEntryDelete(itemId, entryId, baseVersion) {
@@ -725,7 +737,18 @@ function syncPull() {
  */
 function syncPush() {
   return idbGetOutboxOps().then(function(allOps) {
-    var pendingOps = (allOps || []).filter(function(o) { return o.status === 'pending'; });
+    // Retry recovery: only 'pending' ops are transmitted, so a 'blocked' or
+    // 'rejected' op would otherwise sit in the outbox forever and keep the
+    // pending badge stuck. Re-submit them until the retry budget is exhausted.
+    // 'blocked' waits on a dependency that may only be applied by a later push,
+    // and 'rejected' may be a transient ordering failure (e.g. ENTITY_NOT_FOUND
+    // before the parent ITEM_PUT is applied).
+    var pendingOps = (allOps || []).filter(function(o) {
+      if (o.status === 'pending' || o.status === 'sending') return true;
+      if (o.status === 'blocked') return true;
+      if (o.status === 'rejected' && (o.retryCount || 0) < SYNC_MAX_OP_RETRIES) return true;
+      return false;
+    });
     if (!pendingOps || pendingOps.length === 0) {
       return { success: true, serverSeq: 0, results: [], snapshot: null, _submittedOps: [] };
     }
@@ -828,7 +851,15 @@ function processPushResults(result, submittedOps) {
           timestamp: new Date().toISOString()
         }).catch(function(){}));
       } else if (r.status === 'blocked' || r.status === 'rejected') {
-        promises.push(idbUpdateOutboxOpField(r.opId, { status: r.status }).catch(function(){}));
+        // Record why and advance the retry budget so syncPush can decide
+        // whether this op is still recoverable.
+        var submittedForRetry = opMap[r.opId] || {};
+        promises.push(idbUpdateOutboxOpField(r.opId, {
+          status: r.status,
+          lastErrorCode: r.errorCode || '',
+          lastErrorAt: new Date().toISOString(),
+          retryCount: (submittedForRetry.retryCount || 0) + 1
+        }).catch(function(){}));
       }
     });
   }

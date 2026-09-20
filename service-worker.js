@@ -2,7 +2,7 @@
  * Find My Item — Service Worker
  * Cache-first for app shell, network-first for nav, stale-while-revalidate for assets.
  */
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const APP_SHELL_CACHE = 'fmi-shell-' + CACHE_VERSION;
 const STATIC_CACHE = 'fmi-static-' + CACHE_VERSION;
 const CDN_CACHE = 'fmi-cdn-' + CACHE_VERSION;
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './style.css',
+  './sync-core.js',
   './app.js',
   './manifest.json'
 ];
