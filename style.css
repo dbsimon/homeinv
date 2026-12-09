@@ -279,10 +279,41 @@ textarea, select {
     border: 1px solid #fecaca;
 }
 
-/* Keep offline banner content below iOS safe area / Dynamic Island */
-#syncOfflineBanner {
-    padding-top: constant(safe-area-inset-top, 0.5rem);
-    padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+.sync-feedback[hidden] { display: none !important; }
+.sync-feedback-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+}
+.sync-feedback-message { margin: 0; font-weight: 700; }
+.sync-feedback-detail { margin: 3px 0 0; color: #475569; }
+.sync-feedback-action {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+}
+.sync-feedback-action[hidden] { display: none !important; }
+#syncFeedback[data-state="syncing"] .sync-feedback-card { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+#syncFeedback[data-state="success"] .sync-feedback-card { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+#syncFeedback[data-state="error"] .sync-feedback-card { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+#syncFeedback[data-state="conflict"] .sync-feedback-card { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+#syncFeedback[data-state="action"] .sync-feedback-card { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-spinner { animation: none; }
 }
 
 /* Toast spinner */
@@ -927,7 +958,7 @@ thead.sticky th {
     }
 }
 
-/* ===== Unified Sync Status Pill (5-state) ===== */
+/* ===== Unified Sync Status Pill ===== */
 .sync-pill {
     display: inline-block;
     padding: 3px 10px;
@@ -939,6 +970,10 @@ thead.sticky th {
     transition: all 0.2s ease;
     border: 1px solid transparent;
     user-select: none;
+}
+.sync-pill:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
 }
 .pill-synced {
     background: #ecfdf5;

@@ -3,7 +3,7 @@
  * Data Model (v3 sync protocol)
  * Copyright (c) Westdoor Streetson 2026
  */
-const APP_VERSION = '1.53';
+const APP_VERSION = '1.54';
 
 // ===== PWA: Service Worker Registration =====
 var _deferredInstallPrompt = null;
@@ -384,6 +384,42 @@ const LANG = {
     missingEndpoint: 'Missing Google Script Deployment endpoint link URL profiles.',
     missingEndpointShort: 'Missing Google Script URL.',
     syncOk: 'Cloud registry download sync successfully deployed.',
+    syncLoadingCloud: 'Loading cloud data…',
+    syncPillTitle: 'Sync status. Activate when changes are pending or conflicts need review.',
+    syncRetry: 'Retry now',
+    syncOpenSettings: 'Check settings',
+    syncOpenConflicts: 'Review conflicts',
+    syncStatusSyncing: 'Syncing…',
+    syncStatusConflict: 'Conflict ({count})',
+    syncStatusConflictShort: 'Conflict',
+    syncStatusPending: '{count} changes waiting',
+    syncStatusSynced: 'Synced {time}',
+    syncStatusSyncedShort: 'Synced',
+    syncStatusUpdateRequired: 'Update required',
+    syncStatusCloudEmpty: 'Cloud not initialized',
+    syncStatusOfflinePending: 'Offline · {count} pending',
+    syncStatusOffline: 'Offline',
+    syncStatusSavedLocally: 'Saved locally',
+    syncLoginConflict: '{count} conflict(s) — tap to resolve',
+    syncLoginPending: '{count} changes waiting to sync',
+    syncLoginLatest: 'This device is using the latest cloud inventory',
+    syncLoginOffline: 'Offline — showing last saved data',
+    syncFeedbackPulling: 'Loading cloud data…',
+    syncFeedbackPushing: 'Sending {count} changes…',
+    syncFeedbackChecking: 'Checking for pending changes…',
+    syncFeedbackDone: 'All changes are synced.',
+    syncFeedbackIncomplete: '{count} changes are saved on this device and still need to sync.',
+    syncFeedbackConflict: '{count} changes need your attention.',
+    syncFeedbackOffline: 'Your changes are saved on this device. {count} changes have not reached the cloud.',
+    syncFeedbackAuthError: 'Check the cloud endpoint and access credentials.',
+    syncFeedbackProtocolError: 'This app version is not compatible with the cloud sync service. Reload or update the app.',
+    syncFeedbackGenericError: 'The cloud could not complete the sync. Your local changes are preserved.',
+    syncFeedbackNoPending: 'No local changes are pending, but the cloud status could not be confirmed.',
+    syncFeedbackLocalPreserved: 'Your current local data remains on this device.',
+    syncFeedbackNoConfig: 'Cloud sync is not configured. Your local data remains available.',
+    syncFeedbackLocalUnavailable: 'Local data could not be loaded. Retry cloud sync or reload the app.',
+    syncFeedbackUninitialized: 'Cloud storage is not initialized yet.',
+    syncRetrying: 'Retrying sync…',
     syncFailed: 'Failed to parse valid cloud response.',
     payload: 'Payload',
     id: 'ID',
@@ -583,6 +619,42 @@ const LANG = {
     missingEndpoint: '缺少 Google Apps Script 部署網址。',
     missingEndpointShort: '缺少 Google Script 網址。',
     syncOk: '雲端註冊表下載同步成功。',
+    syncLoadingCloud: '正在載入雲端資料…',
+    syncPillTitle: '同步狀態。有待同步變更或衝突時可按一下處理。',
+    syncRetry: '立即重試',
+    syncOpenSettings: '檢查同步設定',
+    syncOpenConflicts: '查看衝突',
+    syncStatusSyncing: '正在同步…',
+    syncStatusConflict: '有 {count} 項衝突',
+    syncStatusConflictShort: '有衝突',
+    syncStatusPending: '{count} 項變更待同步',
+    syncStatusSynced: '已同步 {time}',
+    syncStatusSyncedShort: '已同步',
+    syncStatusUpdateRequired: '需要更新應用程式',
+    syncStatusCloudEmpty: '雲端尚未初始化',
+    syncStatusOfflinePending: '離線 · {count} 項待同步',
+    syncStatusOffline: '離線',
+    syncStatusSavedLocally: '已儲存在本機',
+    syncLoginConflict: '有 {count} 項衝突，點擊處理',
+    syncLoginPending: '有 {count} 項變更待同步',
+    syncLoginLatest: '此裝置使用的是最新雲端庫存資料',
+    syncLoginOffline: '目前離線，正在顯示上次儲存的資料',
+    syncFeedbackPulling: '正在載入雲端資料…',
+    syncFeedbackPushing: '正在送出 {count} 項變更…',
+    syncFeedbackChecking: '正在檢查待同步變更…',
+    syncFeedbackDone: '所有變更已同步。',
+    syncFeedbackIncomplete: '{count} 項變更已儲存在此裝置，尚未同步至雲端。',
+    syncFeedbackConflict: '有 {count} 項變更需要處理。',
+    syncFeedbackOffline: '變更已儲存在此裝置，尚有 {count} 項未上傳至雲端。',
+    syncFeedbackAuthError: '請檢查雲端網址及存取憑證。',
+    syncFeedbackProtocolError: '此應用程式版本與雲端同步服務不相容，請重新載入或更新應用程式。',
+    syncFeedbackGenericError: '雲端同步未完成。本機變更仍已保留。',
+    syncFeedbackNoPending: '目前沒有本機變更待上傳，但仍無法確認雲端狀態。',
+    syncFeedbackLocalPreserved: '目前的本機資料仍保留在此裝置。',
+    syncFeedbackNoConfig: '尚未設定雲端同步，本機資料仍可使用。',
+    syncFeedbackLocalUnavailable: '無法載入本機資料。請重試同步或重新載入應用程式。',
+    syncFeedbackUninitialized: '雲端儲存空間尚未初始化。',
+    syncRetrying: '正在重試同步…',
     syncFailed: '無法解析有效的雲端回應。',
     payload: '載荷',
     id: '編號',
@@ -1872,7 +1944,8 @@ function syncDebug() {
 
 // ===== Full v3 Sync Entry Point =====
 // Single authoritative app-level sync: PULL canonical → PUSH pending → project → UI.
-async function runFullSyncV3() {
+async function runFullSyncV3(opts) {
+  opts = opts || {};
   if (_outboxFlushInProgress || _syncInProgress) {
     syncDebug('skipped — sync already in progress');
     return null;
@@ -1901,7 +1974,7 @@ async function runFullSyncV3() {
     var pendingBefore = await idbGetPendingOutboxCount().catch(function() { return -1; });
     syncDebug('pull starting — pending outbox:', pendingBefore);
 
-    var result = await fullSync();
+    var result = await fullSync({ onProgress: opts.onProgress });
 
     if (!result) {
       syncDebug('fullSync returned null (guard conflict)');
@@ -1942,9 +2015,26 @@ async function runFullSyncV3() {
 
     _syncLastFailed = !!(result._pullFailed || result._pushFailed || result._error);
     _syncConflict = !!(result.conflictCount > 0 || result._conflictFound);
+    if (result.synced === true) {
+      appState.meta = appState.meta || {};
+      appState.meta.lastSyncedAt = new Date().toISOString();
+      saveStateToLocalStorage();
+      updateSyncStatusBadge();
+      updateLoginSyncStatus();
+    }
 
     if (result._error) {
       syncDebug('fullSync returned unexpected error:', (result._error && result._error.message) || result._error);
+    }
+
+    if (!result.uninitialized) {
+      if (result._conflictFound || result.conflictCount > 0) {
+        showSyncConflict(result);
+      } else if (result.synced !== true || result._pullFailed || result._pushFailed || result._error) {
+        showSyncFailure(result);
+      } else if (!opts.onProgress) {
+        hideSyncFeedback();
+      }
     }
 
     var elapsed = Date.now() - startMs;
@@ -2220,6 +2310,14 @@ function fieldLevelMerge(localItem, remoteItem) {
 }
 
 // ===== Sync status pill (v3 — 8-state) =====
+function syncUiText(key, values) {
+    var text = t(key);
+    Object.keys(values || {}).forEach(function(name) {
+        text = text.replace('{' + name + '}', String(values[name]));
+    });
+    return text;
+}
+
 function updatePillSyncStatus() {
     var pills = [document.getElementById('syncStatusPill'), document.getElementById('syncStatusPillMobile')];
     getSyncStatusSummary().then(function(summary) {
@@ -2228,25 +2326,28 @@ function updatePillSyncStatus() {
             var cls = '', text = '';
             switch (summary.state) {
                 case 'syncing':
-                    cls = 'pill-syncing'; text = '\u27F3 Syncing...'; break;
+                    cls = 'pill-syncing'; text = syncUiText('syncStatusSyncing'); break;
                 case 'conflict':
-                    cls = 'pill-conflict'; text = '\u26A0 Conflict (' + summary.conflicts + ')'; break;
+                    cls = 'pill-conflict'; text = syncUiText('syncStatusConflict', { count: summary.conflicts }); break;
                 case 'pending':
-                    cls = 'pill-pending'; text = summary.pending + ' changes waiting'; break;
+                    cls = 'pill-pending'; text = syncUiText('syncStatusPending', { count: summary.pending }); break;
                 case 'synced':
-                    cls = 'pill-synced'; text = '\u2714 Synced'; break;
+                    cls = 'pill-synced'; text = syncUiText('syncStatusSyncedShort'); break;
                 case 'protocol_mismatch':
-                    cls = 'pill-conflict'; text = 'Update required'; break;
+                    cls = 'pill-conflict'; text = syncUiText('syncStatusUpdateRequired'); break;
                 case 'cloud_uninitialized':
-                    cls = 'pill-pending'; text = 'Cloud not init'; break;
+                    cls = 'pill-pending'; text = syncUiText('syncStatusCloudEmpty'); break;
                 case 'offline':
                 default:
-                    if (_syncLastFailed && summary.pending > 0) {
-                        cls = 'pill-offline'; text = '\u26F0 Offline (' + summary.pending + ' pending)';
+                    if (_syncLastFailed) {
+                        cls = 'pill-offline';
+                        text = summary.pending > 0
+                            ? syncUiText('syncStatusOfflinePending', { count: summary.pending })
+                            : syncUiText('syncStatusOffline');
                     } else if (summary.pending > 0) {
-                        cls = 'pill-pending'; text = summary.pending + ' changes waiting';
+                        cls = 'pill-pending'; text = syncUiText('syncStatusPending', { count: summary.pending });
                     } else {
-                        cls = 'pill-offline'; text = 'Saved locally';
+                        cls = 'pill-offline'; text = syncUiText('syncStatusSavedLocally');
                     }
                     break;
             }
@@ -2259,19 +2360,19 @@ function updatePillSyncStatus() {
             if (!pill) return;
             if (_syncInProgress || _outboxFlushInProgress) {
                 pill.className = 'sync-pill pill-syncing';
-                pill.innerText = '\u27F3 Syncing...';
+                pill.innerText = syncUiText('syncStatusSyncing');
             } else if (_syncState.protocolMismatch) {
                 pill.className = 'sync-pill pill-conflict';
-                pill.innerText = 'Update required';
+                pill.innerText = syncUiText('syncStatusUpdateRequired');
             } else if (_syncConflict) {
                 pill.className = 'sync-pill pill-conflict';
-                pill.innerText = '\u26A0 Conflict';
+                pill.innerText = t('syncStatusConflictShort');
             } else if (_syncLastFailed) {
                 pill.className = 'sync-pill pill-offline';
-                pill.innerText = '\u26F0 Offline';
+                pill.innerText = syncUiText('syncStatusOffline');
             } else {
                 pill.className = 'sync-pill pill-offline';
-                pill.innerText = 'Saved locally';
+                pill.innerText = syncUiText('syncStatusSavedLocally');
             }
         });
     });
@@ -2288,7 +2389,7 @@ function updateSyncStatusBadge() {
         updateLoginSyncStatus();
         updateSyncCallToActionState();
     }).catch(function() {
-        badge.innerText = '\u26A0 Saved locally';
+        badge.innerText = _syncLastFailed ? syncUiText('syncStatusOffline') : syncUiText('syncStatusSavedLocally');
         badge.className = 'text-[10px] text-slate-400 font-medium ml-2';
         updateSyncBanner();
         updateSyncAlertRow();
@@ -2299,15 +2400,20 @@ function updateSyncStatusBadge() {
 
 function syncStatusText(s) {
     switch (s.state) {
-        case 'syncing': return '\uD83D\uDD04 Syncing\u2026';
-        case 'conflict': return '\u26A0\uFE0F Conflict (' + s.conflicts + ')';
-        case 'pending': return '\uD83D\uDCE4 ' + s.pending + ' changes waiting';
-        case 'synced': return '\u2705 Synced ' + (appState.meta.lastSyncedAt ? formatRelativeTime(appState.meta.lastSyncedAt) : '');
-        case 'protocol_mismatch': return '\u274C Update required';
-        case 'cloud_uninitialized': return '\u2601\uFE0F Cloud empty';
+        case 'syncing': return syncUiText('syncStatusSyncing');
+        case 'conflict': return syncUiText('syncStatusConflict', { count: s.conflicts });
+        case 'pending': return syncUiText('syncStatusPending', { count: s.pending });
+        case 'synced': return syncUiText('syncStatusSynced', { time: appState.meta.lastSyncedAt ? formatRelativeTime(appState.meta.lastSyncedAt) : '' });
+        case 'protocol_mismatch': return syncUiText('syncStatusUpdateRequired');
+        case 'cloud_uninitialized': return syncUiText('syncStatusCloudEmpty');
         case 'offline':
         default:
-            return (_syncLastFailed && s.pending > 0) ? '\u274C Offline (' + s.pending + ' pending)' : '\u26AA Saved locally';
+            if (_syncLastFailed) {
+                return s.pending > 0
+                    ? syncUiText('syncStatusOfflinePending', { count: s.pending })
+                    : syncUiText('syncStatusOffline');
+            }
+            return syncUiText('syncStatusSavedLocally');
     }
 }
 
@@ -2325,7 +2431,21 @@ function syncStatusColor(s) {
 function updateSyncAlertRow() {
     var row = document.getElementById('syncAlertRow');
     if (!row) return;
-    row.classList.add('hidden');
+    getSyncStatusSummary().then(function(summary) {
+        if (summary.state === 'syncing' || summary.state === 'synced') {
+            row.classList.add('hidden');
+            return;
+        }
+        row.className = 'rounded-lg p-3 mb-4 text-xs font-medium';
+        row.classList.add(summary.state === 'conflict' || summary.state === 'protocol_mismatch'
+            ? 'bg-amber-50' : 'bg-slate-100');
+        row.classList.add(summary.state === 'conflict' || summary.state === 'protocol_mismatch'
+            ? 'text-amber-800' : 'text-slate-700');
+        row.textContent = syncStatusText(summary);
+        row.classList.remove('hidden');
+    }).catch(function() {
+        row.classList.add('hidden');
+    });
 }
 
 function updateSyncBanner() {
@@ -2368,27 +2488,120 @@ function hydrateFromIndexedDB() {
 function showLoadingCloudOverlay() {
     var overlay = document.getElementById('cloudLoadingOverlay');
     if (!overlay) return;
+    overlay.setAttribute('aria-busy', 'true');
     overlay.classList.remove('hidden');
 }
 
 function hideLoadingCloudOverlay() {
     var overlay = document.getElementById('cloudLoadingOverlay');
     if (!overlay) return;
+    overlay.setAttribute('aria-busy', 'false');
     overlay.classList.add('hidden');
 }
 
+function renderSyncFeedback(state, message, detail, actionLabel, action) {
+    var panel = document.getElementById('syncFeedback');
+    if (!panel) return;
+    clearTimeout(panel._timer);
+    panel.hidden = false;
+    panel.dataset.state = state;
+    panel.setAttribute('role', state === 'error' || state === 'conflict' ? 'alert' : 'status');
+    panel.setAttribute('aria-live', state === 'error' || state === 'conflict' ? 'assertive' : 'polite');
+    panel.querySelector('.sync-feedback-message').textContent = message || '';
+    panel.querySelector('.sync-feedback-detail').textContent = detail || '';
+    var button = panel.querySelector('.sync-feedback-action');
+    button.hidden = !action;
+    button.textContent = actionLabel || '';
+    button.onclick = action || null;
+    if (state === 'success') {
+        panel._timer = setTimeout(function() { panel.hidden = true; }, 5000);
+    }
+}
+
+function hideSyncFeedback() {
+    var panel = document.getElementById('syncFeedback');
+    if (!panel) return;
+    clearTimeout(panel._timer);
+    panel.hidden = true;
+}
+
+function renderSyncProgress(progress) {
+    progress = progress || {};
+    if (progress.phase === 'push') {
+        var count = Number(progress.count || 0);
+        renderSyncFeedback(
+            'syncing',
+            t('syncStatusSyncing'),
+            count > 0 ? syncUiText('syncFeedbackPushing', { count: count }) : t('syncFeedbackChecking')
+        );
+    } else {
+        renderSyncFeedback('syncing', t('syncStatusSyncing'), t('syncFeedbackPulling'));
+    }
+}
+
+function showSyncFailure(resultOrError) {
+    var result = resultOrError || {};
+    var error = result._error || result;
+    var code = error.errorCode || result.errorCode || '';
+    var hasPendingCount = Object.prototype.hasOwnProperty.call(result, 'pendingCount');
+    var pending = Number(result.pendingCount || 0);
+    var message = t('syncFeedbackGenericError');
+    var detail = hasPendingCount
+        ? (pending > 0 ? syncUiText('syncFeedbackIncomplete', { count: pending }) : t('syncFeedbackNoPending'))
+        : t('syncFeedbackLocalPreserved');
+    var actionLabel = t('syncRetry');
+    var action = function() { syncNow({ interactive: true }); };
+
+    _syncLastFailed = true;
+    _syncState.lastFailed = true;
+
+    if (code === 'AUTH_FAILED') {
+        message = t('syncFeedbackAuthError');
+        actionLabel = t('syncOpenSettings');
+        action = openCloudSettings;
+    } else if (code === 'PROTOCOL_VERSION_MISMATCH') {
+        message = t('syncFeedbackProtocolError');
+        actionLabel = '';
+        action = null;
+    } else if (error.retryable === false || result.retryable === false) {
+        actionLabel = t('syncOpenSettings');
+        action = openCloudSettings;
+    } else if (result._pushFailed && hasPendingCount && pending === 0) {
+        detail = t('syncFeedbackNoPending');
+    }
+
+    renderSyncFeedback('error', message, detail, actionLabel, action);
+}
+
+function showSyncConflict(result) {
+    result = result || {};
+    _syncConflict = true;
+    renderSyncFeedback(
+        'conflict',
+        syncUiText('syncFeedbackConflict', { count: result.conflictCount || 1 }),
+        '',
+        t('syncOpenConflicts'),
+        openCloudSettings
+    );
+}
+
 function showOfflineBanner(detail) {
-    var banner = document.getElementById('syncOfflineBanner');
-    if (!banner) return;
-    banner.classList.remove('hidden');
-    var detailEl = banner.querySelector('.offline-detail');
-    if (detailEl) detailEl.innerText = detail || 'Showing last saved data — retrying when online';
+    _syncLastFailed = true;
+    _syncState.lastFailed = true;
+    renderSyncFeedback(
+        'error',
+        t('syncFeedbackGenericError'),
+        detail || t('syncFeedbackOffline').replace('{count}', '0'),
+        t('syncRetry'),
+        function() { bootSyncManager(); }
+    );
+    updatePillSyncStatus();
+    updateSyncStatusBadge();
+    updateLoginSyncStatus();
 }
 
 function hideOfflineBanner() {
-    var banner = document.getElementById('syncOfflineBanner');
-    if (!banner) return;
-    banner.classList.add('hidden');
+    hideSyncFeedback();
 }
 
 function formatRelativeTime(isoStr) {
@@ -2549,8 +2762,9 @@ async function bootSyncManagerV3(opts) {
     var forceCloudWins = !!opts.forceCloudWins;
     var endpoint = localStorage.getItem('sys_gas_url');
     var secret = localStorage.getItem('sys_api_pwd');
-    if (!endpoint) {
+    if (!endpoint || !secret) {
         hideLoadingCloudOverlay();
+        renderSyncFeedback('action', t('syncFeedbackNoConfig'), '', t('syncOpenSettings'), openCloudSettings);
         updatePillSyncStatus();
         return;
     }
@@ -2558,6 +2772,7 @@ async function bootSyncManagerV3(opts) {
     if (_syncInProgress) return;
     _syncInProgress = true;
     _syncState.inProgress = true;
+    renderSyncFeedback('syncing', t('syncStatusSyncing'), t('syncFeedbackPulling'));
     updatePillSyncStatus();
 
     try {
@@ -2573,20 +2788,24 @@ async function bootSyncManagerV3(opts) {
                 await idbClearConflicts().catch(function(){});
                 _syncConflict = false;
                 _syncLastFailed = false;
+                _syncState.lastFailed = false;
                 appState.meta = appState.meta || {};
                 appState.meta.lastSyncedAt = new Date().toISOString();
                 appState.meta.lastServerRevision = pullResult.serverSeq || 0;
                 saveStateToLocalStorage();
+                renderSyncFeedback('success', t('syncStatusSyncedShort'), t('syncFeedbackDone'));
             } else if (pullResult.success && !pullResult.initialized) {
                 _syncState.cloudInitialized = false;
                 _syncLastFailed = false;
+                _syncState.lastFailed = false;
                 showBootstrapUI();
+                renderSyncFeedback('action', t('syncFeedbackUninitialized'), '', t('syncOpenSettings'), openCloudSettings);
             } else {
                 throw new Error((pullResult && pullResult.message) || 'Pull failed');
             }
         } else {
             // Normal boot: full pull + push + projection via fullSync()
-            var result = await fullSync();
+            var result = await fullSync({ onProgress: renderSyncProgress });
 
             if (!result) {
                 // Guard conflict — another sync in progress
@@ -2596,7 +2815,9 @@ async function bootSyncManagerV3(opts) {
             if (result.uninitialized) {
                 _syncState.cloudInitialized = false;
                 _syncLastFailed = false;
+                _syncState.lastFailed = false;
                 showBootstrapUI();
+                renderSyncFeedback('action', t('syncFeedbackUninitialized'), '', t('syncOpenSettings'), openCloudSettings);
             } else {
                 _syncState.cloudInitialized = result.cloudInitialized;
                 _syncState.lastServerSeq = result.lastServerSeq;
@@ -2611,26 +2832,40 @@ async function bootSyncManagerV3(opts) {
                 }
 
                 saveStateToLocalStorage();
-                _syncLastFailed = !!(result._pullFailed || result._pushFailed);
+                _syncLastFailed = !!(result._pullFailed || result._pushFailed || result._error || result.synced !== true);
                 _syncConflict = !!(result.conflictCount > 0 || result._conflictFound);
 
-                appState.meta.lastSyncedAt = new Date().toISOString();
                 if (result.lastServerSeq) {
                     appState.meta.lastServerRevision = result.lastServerSeq;
                 }
-                hideOfflineBanner();
-                showToast(t('syncOk'), 'success');
+
+                if (_syncConflict) {
+                    showSyncConflict(result);
+                } else if (result.synced === true && !_syncLastFailed) {
+                    appState.meta.lastSyncedAt = new Date().toISOString();
+                    _syncState.lastFailed = false;
+                    saveStateToLocalStorage();
+                    hideOfflineBanner();
+                    renderSyncFeedback('success', t('syncStatusSyncedShort'), t('syncFeedbackDone'));
+                } else {
+                    showSyncFailure(result);
+                    if (!result._error || result._error.retryable !== false) scheduleBootRetry();
+                }
             }
         }
 
         _bootSyncDone = true;
         window._bootSyncDone = true;
-        if (_bootSyncRetryTimer) { clearTimeout(_bootSyncRetryTimer); _bootSyncRetryTimer = null; }
+        if (_bootSyncRetryTimer && !_syncLastFailed) {
+            clearTimeout(_bootSyncRetryTimer);
+            _bootSyncRetryTimer = null;
+        }
 
     } catch (e) {
         console.error('[bootSyncManagerV3] Failed:', e);
         _syncLastFailed = true;
-        showOfflineBanner(e.message || 'Cannot reach cloud');
+        _syncState.lastFailed = true;
+        showSyncFailure(e);
         scheduleBootRetry();
     } finally {
         _syncInProgress = false;
@@ -3137,7 +3372,7 @@ window.addEventListener('DOMContentLoaded', () => {
             return bootSyncManager();
         }).catch(function(e) {
             console.error('[boot] Hydration error:', e);
-            showOfflineBanner('Local data unavailable');
+            showOfflineBanner(t('syncFeedbackLocalUnavailable'));
         });
 
         installFormDirtyListener();
@@ -3288,42 +3523,43 @@ function updateLoginSyncStatus() {
     getSyncStatusSummary().then(function(summary) {
         var msg = '';
         card.className = 'bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-3 text-center';
+        card.onclick = null;
 
         switch (summary.state) {
             case 'syncing':
                 card.className = 'bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 mb-3 text-center';
-                msg = 'Syncing\u2026';
+                msg = t('syncStatusSyncing');
                 break;
             case 'conflict':
                 card.className = 'bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3 text-center cursor-pointer';
-                msg = summary.conflicts + ' conflict(s) \u2014 tap to resolve';
+                msg = syncUiText('syncLoginConflict', { count: summary.conflicts });
                 card.onclick = function() { bootSyncManagerV3({ forceCloudWins: true }); };
                 break;
             case 'pending':
                 card.className = 'bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3 text-center';
-                msg = summary.pending + ' changes waiting to sync';
+                msg = syncUiText('syncLoginPending', { count: summary.pending });
                 break;
             case 'synced':
                 card.className = 'bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-3 text-center';
-                msg = 'This device is using the latest cloud inventory';
+                msg = t('syncLoginLatest');
                 break;
             case 'protocol_mismatch':
                 card.className = 'bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-3 text-center';
-                msg = 'Update required \u2014 protocol mismatch';
+                msg = t('syncStatusUpdateRequired');
                 break;
             case 'cloud_uninitialized':
                 card.className = 'bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 mb-3 text-center';
-                msg = 'Cloud is empty \u2014 upload from settings';
+                msg = t('syncFeedbackUninitialized');
                 break;
             case 'offline':
             default:
                 card.className = 'bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 mb-3 text-center';
-                msg = 'Offline \u2014 showing last saved data';
+                msg = t('syncLoginOffline');
                 break;
         }
         text.innerText = msg;
     }).catch(function() {
-        text.innerText = 'Saved locally';
+        text.innerText = t('syncStatusSavedLocally');
     });
 }
 
@@ -4252,6 +4488,9 @@ function switchLanguage(lang) {
     } else {
         document.getElementById('inventoryFormTitle').innerText = t('inventoryFormTitle');
     }
+    updatePillSyncStatus();
+    updateSyncStatusBadge();
+    updateLoginSyncStatus();
 }
 
 function applyLanguageToDOM() {
@@ -7152,15 +7391,44 @@ function formatSyncSummary(summary) {
 async function syncNow(opts) {
     opts = opts || {};
     var interactive = opts.interactive !== false;
-    if (interactive) showToast('Syncing...', 'info');
+    if (interactive) renderSyncFeedback('syncing', t('syncStatusSyncing'), t('syncFeedbackPulling'));
     try {
-        await runFullSyncV3();
+        var result = await runFullSyncV3({
+            onProgress: interactive ? renderSyncProgress : null
+        });
+        if (!result) {
+            var hasConfig = localStorage.getItem('sys_gas_url') && localStorage.getItem('sys_api_pwd');
+            if (!hasConfig) {
+                renderSyncFeedback('action', t('syncFeedbackNoConfig'), '', t('syncOpenSettings'), openCloudSettings);
+            } else if (_syncInProgress) {
+                renderSyncFeedback('syncing', t('syncStatusSyncing'), t('syncFeedbackPulling'));
+            }
+            return;
+        }
+
+        if (result.uninitialized) {
+            showBootstrapUI();
+            renderSyncFeedback('action', t('syncFeedbackUninitialized'), '', t('syncOpenSettings'), openCloudSettings);
+            return;
+        }
+
+        if (result._conflictFound || result.conflictCount > 0) {
+            showSyncConflict(result);
+            return;
+        }
+
+        if (result.synced !== true || result._pullFailed || result._pushFailed || result._error) {
+            showSyncFailure(result);
+            return;
+        }
+
         if (interactive) {
-            var total = (appState.inventory || []).filter(function(i) { return !i.deletedAt; }).length;
-            showToast('Synced \u2014 ' + total + ' items', 'success');
+            renderSyncFeedback('success', t('syncStatusSyncedShort'), t('syncFeedbackDone'));
+        } else {
+            hideSyncFeedback();
         }
     } catch (e) {
-        if (interactive) showToast('Sync failed.', 'error');
+        showSyncFailure(e);
         console.error('[syncNow]', e);
     }
 }
@@ -7171,7 +7439,7 @@ function applyPushSuccess(interactive, pushedSnapshotVersion) {
     updateSyncStatusBadge(); updateSyncBanner();
     syncUIComponents();
     triggerReminderCheckThrottled();
-    if (interactive) showToast('Synced \u2014 ' + (appState.inventory || []).length + ' items', 'success');
+    if (interactive) renderSyncFeedback('success', t('syncStatusSyncedShort'), t('syncFeedbackDone'));
 }
 
 function countCategoryKeys(cat) {
@@ -7397,7 +7665,7 @@ function applySyncSuccess(interactive, cloudState) {
     updateSyncBanner();
     syncUIComponents();
     triggerReminderCheckThrottled();
-    if (interactive) showToast('Synced \u2014 ' + (appState.inventory || []).length + ' items', 'success');
+    if (interactive) renderSyncFeedback('success', t('syncStatusSyncedShort'), t('syncFeedbackDone'));
 }
 
 // Legacy sync helper retained for backward reference only.

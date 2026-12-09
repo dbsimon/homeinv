@@ -735,7 +735,7 @@ function syncPull() {
  * syncPush() — Send pending outbox operations.
  * Returns { success, serverSeq, results[], snapshot }
  */
-function syncPush() {
+function syncPush(onProgress) {
   return idbGetOutboxOps().then(function(allOps) {
     // Retry recovery: only 'pending' ops are transmitted, so a 'blocked' or
     // 'rejected' op would otherwise sit in the outbox forever and keep the
@@ -749,6 +749,9 @@ function syncPush() {
       if (o.status === 'rejected' && (o.retryCount || 0) < SYNC_MAX_OP_RETRIES) return true;
       return false;
     });
+    if (typeof onProgress === 'function') {
+      try { onProgress({ phase: 'push', count: pendingOps.length }); } catch (e) {}
+    }
     if (!pendingOps || pendingOps.length === 0) {
       return { success: true, serverSeq: 0, results: [], snapshot: null, _submittedOps: [] };
     }
@@ -898,15 +901,21 @@ function processPushResults(result, submittedOps) {
  */
 var _syncSerialGuard = false;
 
-function fullSync() {
+function fullSync(options) {
+  options = options || {};
+  var onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;
   if (_syncSerialGuard) return Promise.resolve(null);
   _syncSerialGuard = true;
   _syncState.inProgress = true;
+  var phase = 'pull';
+  if (onProgress) {
+    try { onProgress({ phase: 'pull' }); } catch (e) {}
+  }
 
   // Step 1: Pull
   return syncPull().then(function(pullResult) {
     if (!pullResult.success) {
-      _syncState.lastFailed = true;
+      pullResult._syncPhase = 'pull';
       return Promise.reject(pullResult);
     }
 
@@ -918,10 +927,48 @@ function fullSync() {
         _syncState.lastFailed = false;
 
         // Step 2: Push pending ops
-        return syncPush().then(function(pushResult) {
+        phase = 'push';
+        return syncPush(onProgress).then(function(pushResult) {
+          if (!pushResult || !pushResult.success) {
+            var failedPush = pushResult || { errorCode: 'PUSH_FAILED', retryable: true };
+            var submitted = failedPush._submittedOps || [];
+            return Promise.all(submitted.map(function(op) {
+              return idbUpdateOutboxOpField(op.opId, {
+                status: 'pending',
+                lastErrorCode: failedPush.errorCode || 'PUSH_FAILED',
+                lastErrorAt: new Date().toISOString()
+              }).catch(function() {});
+            })).then(function() {
+              _syncState.lastFailed = true;
+              return buildProjectedState_().then(function(state) {
+                state._pullFailed = false;
+                state._pushFailed = true;
+                state._error = {
+                  errorCode: failedPush.errorCode || 'PUSH_FAILED',
+                  message: failedPush.message || '',
+                  retryable: failedPush.retryable !== false,
+                  phase: 'push'
+                };
+                return state;
+              });
+            });
+          }
           return processPushResults(pushResult, pushResult._submittedOps || []).then(function() {
-            _syncState.lastFailed = false;
-            return buildProjectedState_();
+            return buildProjectedState_().then(function(state) {
+              var incomplete = state.pendingCount > 0 && state.conflictCount === 0;
+              _syncState.lastFailed = incomplete;
+              state._pullFailed = false;
+              state._pushFailed = incomplete;
+              if (incomplete) {
+                state._error = {
+                  errorCode: 'PUSH_INCOMPLETE',
+                  message: '',
+                  retryable: true,
+                  phase: 'push'
+                };
+              }
+              return state;
+            });
           });
         });
       });
@@ -938,7 +985,18 @@ function fullSync() {
       }
     }
     _syncState.lastFailed = true;
-    return buildProjectedState_();
+    phase = (err && err._syncPhase) || phase;
+    return buildProjectedState_().then(function(state) {
+      state._pullFailed = phase === 'pull';
+      state._pushFailed = phase === 'push';
+      state._error = {
+        errorCode: (err && err.errorCode) || (phase === 'pull' ? 'PULL_FAILED' : 'PUSH_FAILED'),
+        message: (err && err.message) || '',
+        retryable: !err || err.retryable !== false,
+        phase: phase
+      };
+      return state;
+    });
   }).finally(function() {
     _syncState.inProgress = false;
     _syncSerialGuard = false;
@@ -1134,7 +1192,7 @@ function getSyncStatusSummary() {
     if (isSyncing()) return { state: 'syncing', pending: pending, conflicts: conflicts };
     if (conflicts > 0) return { state: 'conflict', pending: pending, conflicts: conflicts };
     if (!isOnline()) return { state: 'offline', pending: pending, conflicts: conflicts };
-    if (_syncState.lastFailed && pending > 0) return { state: 'offline', pending: pending, conflicts: conflicts };
+    if (_syncState.lastFailed) return { state: 'offline', pending: pending, conflicts: conflicts };
     if (!_syncState.cloudInitialized && !_syncState.lastFailed) return { state: 'cloud_uninitialized', pending: pending, conflicts: conflicts };
     if (!_syncState.cloudInitialized) return { state: 'cloud_uninitialized', pending: pending, conflicts: conflicts };
     if (pending > 0) return { state: 'pending', pending: pending, conflicts: conflicts };
