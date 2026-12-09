@@ -70,11 +70,9 @@ body > header.sticky {
 @keyframes fadeInAnimation {
     from {
         opacity: 0;
-        transform: translateY(3px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
@@ -1022,4 +1020,271 @@ thead.sticky th {
 @keyframes pillPulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.6; }
+}
+
+
+/* ===== Homeinv visual refresh — violet fintech / inventory dashboard ===== */
+:root {
+    --ui-canvas: #f5f2fb;
+    --ui-ink: #241d3a;
+    --ui-primary: #6545cf;
+    --ui-primary-deep: #39226f;
+    --ui-coral: #ee6b98;
+    --ui-teal: #34c4b5;
+    --ui-border: #e8e2f2;
+    --ui-shadow: 0 10px 30px rgba(53, 35, 95, 0.075);
+    --ui-shadow-hover: 0 14px 34px rgba(53, 35, 95, 0.12);
+    --ui-radius: 22px;
+}
+
+body.bg-slate-50 {
+    color: var(--ui-ink);
+    background-color: var(--ui-canvas);
+    background-image:
+        radial-gradient(ellipse at 5% 0%, rgba(138, 107, 226, 0.09), transparent 36rem),
+        radial-gradient(ellipse at 96% 22%, rgba(80, 205, 195, 0.075), transparent 30rem);
+}
+
+/* Brand shell: retain both responsive headers and all original sync controls. */
+.app-header {
+    color: #fff;
+    background: linear-gradient(112deg, #25164f 0%, #372078 52%, #5034a0 100%);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(38, 23, 82, 0.18) !important;
+}
+.app-header h1 { color: #fff !important; letter-spacing: -0.025em; }
+.app-header .brand-mark {
+    background: linear-gradient(140deg, var(--ui-coral), #7451e8) !important;
+    box-shadow: 0 5px 14px rgba(229, 91, 151, 0.3);
+}
+.app-header .text-slate-600 { color: rgba(255, 255, 255, 0.9) !important; }
+.app-header button[aria-label="Menu"] { border-radius: 12px; }
+.app-header button[aria-label="Menu"]:hover { background: rgba(255, 255, 255, 0.12) !important; }
+.app-header select {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    border-radius: 10px !important;
+}
+.app-header select option { color: #241d3a; background: #fff; }
+.app-header button[onclick*="switchLanguage"] {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    border-radius: 10px !important;
+}
+.app-header .desktop-nav-scroll { padding-top: 3px; }
+.app-header .tab-nav {
+    color: rgba(255, 255, 255, 0.74);
+    border-radius: 12px 12px 0 0;
+}
+.app-header .tab-nav:hover {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+.app-header .tab-active,
+.app-header .desktop-nav-scroll .tab-active {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.13) !important;
+    border-bottom: 3px solid #78e0d6 !important;
+}
+
+/* Spacious floating surfaces; map, scanner and semantic warning cards stay distinct. */
+main .bg-white.rounded-xl.border.border-slate-200.shadow-sm {
+    border-color: var(--ui-border) !important;
+    border-radius: var(--ui-radius) !important;
+    box-shadow: var(--ui-shadow) !important;
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+main .bg-white.rounded-xl.border.border-slate-200.shadow-sm:hover {
+    border-color: #dcd3ef !important;
+    box-shadow: var(--ui-shadow-hover) !important;
+}
+#containerAssetsPanel, #recentScansCard, #scanNotFoundCard, #scanResultCard {
+    border-radius: var(--ui-radius) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: var(--ui-shadow) !important;
+}
+.inv-card {
+    border-color: var(--ui-border);
+    border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(53, 35, 95, 0.045);
+}
+.inv-card:hover, .inv-card:active {
+    background: #fcfbff;
+    border-color: #d8cdef;
+    box-shadow: 0 8px 20px rgba(53, 35, 95, 0.1);
+}
+.inv-card-img { border-radius: 14px; border-color: #e8e2f2; }
+.inv-card-category { border-radius: 999px; }
+
+/* Strong primary actions; retain red, amber and green semantic action variants. */
+.btn { border-radius: 12px; font-weight: 650; }
+.btn-sm { border-radius: 11px; font-size: 12px; padding: 7px 12px; }
+.btn-xs { border-radius: 9px; }
+.btn-md { border-radius: 13px; font-size: 14px; padding: 9px 17px; }
+.btn-lg { border-radius: 15px; }
+.btn-primary {
+    color: #fff !important;
+    background: linear-gradient(135deg, #7654df, #5835bf) !important;
+    border-color: #6545cf !important;
+    box-shadow: 0 6px 16px rgba(94, 63, 197, 0.22);
+}
+.btn-primary:hover { background: linear-gradient(135deg, #6845d1, #4929a8) !important; }
+.btn-indigo-fill {
+    background: linear-gradient(135deg, #7654df, #5835bf) !important;
+    border-color: #6545cf !important;
+    box-shadow: 0 6px 16px rgba(94, 63, 197, 0.18);
+}
+.btn-indigo-fill:hover { background: linear-gradient(135deg, #6845d1, #4929a8) !important; }
+.btn-secondary, .btn-ghost {
+    color: #51476a;
+    background: #f7f4fc;
+    border-color: #e4dcef;
+}
+.btn-secondary:hover, .btn-ghost:hover { color: #493194; background: #eee9f8; border-color: #d9ceee; }
+.btn-indigo, .btn-blue-light {
+    color: #593bb7;
+    background: #f1edfb;
+    border-color: #ddd4f3;
+}
+.btn-indigo:hover, .btn-blue-light:hover { background: #e8e0f8; border-color: #cfc0ed; }
+#btnAddCategoryNode {
+    color: #fff !important;
+    background: linear-gradient(135deg, #7654df, #5835bf) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 16px rgba(94, 63, 197, 0.18);
+}
+#btnFab.quick-add-fab {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(140deg, #7855e7 5%, #d952a0 100%) !important;
+    box-shadow: 0 12px 26px rgba(108, 67, 197, 0.34);
+}
+#btnFab.quick-add-fab:hover { box-shadow: 0 15px 30px rgba(108, 67, 197, 0.42); }
+.empty-state-btn {
+    color: #5538b4;
+    background: #f1edfb;
+    border-color: #ded5f3;
+    border-radius: 12px;
+}
+.empty-state-btn:hover { background: #e8e0f8; border-color: #cfc0ed; }
+
+/* Inputs keep their 44px touch size with clearer focus treatment. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select {
+    border-color: #e2dced;
+    border-radius: 12px;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible,
+button:focus-visible, .sort-header:focus-visible {
+    outline: 2px solid rgba(115, 84, 213, 0.75);
+    outline-offset: 2px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+textarea:focus, select:focus {
+    border-color: #8b73d7 !important;
+    box-shadow: 0 0 0 3px rgba(117, 84, 223, 0.14) !important;
+}
+
+/* Sync feedback keeps state-specific colors, wording and live-region behavior. */
+.sync-feedback-card {
+    border-radius: 16px;
+    padding: 12px 15px;
+    box-shadow: 0 5px 16px rgba(53, 35, 95, 0.06);
+}
+.sync-feedback-action { border-radius: 10px; }
+#syncFeedback[data-state="syncing"] .sync-feedback-card { background: #f0edfb; border-color: #d8cff2; color: #4f37a0; }
+#syncFeedback[data-state="success"] .sync-feedback-card { background: #edfaf7; border-color: #bde9df; color: #176b5a; }
+#syncFeedback[data-state="error"] .sync-feedback-card { background: #fff1f3; border-color: #fac8d2; color: #a8334e; }
+#syncFeedback[data-state="conflict"] .sync-feedback-card { background: #fff8e9; border-color: #f4dfa9; color: #815800; }
+#syncFeedback[data-state="action"] .sync-feedback-card { background: #f7f4fc; border-color: #e4dcef; color: #51476a; }
+#syncToast { border-radius: 16px; }
+
+thead.sticky th {
+    color: #655a7d;
+    background: #f5f2fb;
+    box-shadow: 0 1px 0 0 #e5def0;
+}
+.sort-header:hover, th[aria-sort] .sort-header { color: #593bb7; }
+#activeMappingContainerNode {
+    color: #5538b4 !important;
+    background-color: #f0ebfb !important;
+    border-color: #d6c9ef !important;
+}
+
+/* Modal and access screens inherit the same violet-toned depth. */
+#passwordOverlay {
+    background:
+        radial-gradient(ellipse at 16% 10%, rgba(126, 87, 220, 0.32), transparent 34rem),
+        radial-gradient(ellipse at 92% 82%, rgba(232, 83, 157, 0.14), transparent 28rem),
+        #17112f !important;
+}
+#passwordOverlay .auth-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 24px 80px rgba(8, 4, 22, 0.34) !important;
+}
+#passwordOverlay .auth-card::before {
+    position: absolute;
+    content: "";
+    inset: 0 0 auto;
+    height: 6px;
+    background: linear-gradient(90deg, #7050db, #e86a9b, #55d0c1);
+}
+#passwordOverlay #loginSyncStatusCard { border-radius: 12px; background: #f7f4fc; border-color: #e6dff1; }
+#cloudSettingsModal > div, #itemDetailModal > div,
+#stockLocationPickerOverlay > div, #newStockLocationOverlay > div {
+    border-radius: 24px !important;
+    box-shadow: 0 24px 70px rgba(31, 20, 62, 0.22) !important;
+}
+.app-modal { border-radius: 22px; }
+#overflowMenu {
+    border-color: var(--ui-border);
+    border-radius: 18px;
+    box-shadow: 0 18px 44px rgba(31, 20, 62, 0.18);
+}
+#registerActionBar {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: 0 -8px 26px rgba(53, 35, 95, 0.1) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* Mobile navigation: clear active state; preserve equal-width targets and safe-area inset. */
+.mobile-tabbar {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-color: var(--ui-border) !important;
+    box-shadow: 0 -8px 28px rgba(53, 35, 95, 0.1) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.mobile-tabbar > button, .mobile-tabbar > div > button { min-width: 0; color: #817990; }
+.mobile-tabbar .tab-active-mobile {
+    color: #5538b4 !important;
+    background: #f1edfb !important;
+    border-top: 2px solid #7654df !important;
+    border-radius: 14px 14px 0 0;
+}
+.mobile-tabbar .tab-active-mobile svg { color: #6545cf !important; }
+
+@media (max-width: 767px) {
+    main { padding: 14px !important; }
+    .app-header { box-shadow: 0 5px 18px rgba(38, 23, 82, 0.2) !important; }
+    .mobile-tabbar { min-height: 60px; }
+    .mobile-tabbar span { font-size: 9px; }
+    #btnFab.quick-add-fab { right: 18px; }
+    #registerActionBar {
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: 0.75rem;
+    }
+    body:has(#tab-register.active-panel) #btnFab { display: none !important; }
+    .sync-feedback-card { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; }
+    .inv-card, main .bg-white.rounded-xl.border.border-slate-200.shadow-sm { transition: none; }
 }

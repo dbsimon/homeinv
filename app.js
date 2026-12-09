@@ -3,7 +3,7 @@
  * Data Model (v3 sync protocol)
  * Copyright (c) Westdoor Streetson 2026
  */
-const APP_VERSION = '1.55';
+const APP_VERSION = '1.56';
 
 // ===== PWA: Service Worker Registration =====
 var _deferredInstallPrompt = null;
