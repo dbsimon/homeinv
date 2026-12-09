@@ -3,7 +3,7 @@
  * Data Model (v3 sync protocol)
  * Copyright (c) Westdoor Streetson 2026
  */
-const APP_VERSION = '1.56';
+const APP_VERSION = '1.57';
 
 // ===== PWA: Service Worker Registration =====
 var _deferredInstallPrompt = null;
@@ -327,6 +327,9 @@ const LANG = {
     authorize: 'Authorize',
     incorrectPwd: 'Incorrect Access Credentials.',
     quickAdd: 'Quick Add Asset',
+    chooseSegment: '-- Choose Segment --',
+    chooseContainer: '-- Choose Container --',
+    chooseSubContainer: '-- Choose Sub-Container --',
     chooseSegPlaceholder: 'e.g., Bedroom, Kitchen',
     chooseConPlaceholder: 'e.g., Wardrobe A, Cabinet B',
     chooseSubPlaceholder: 'e.g., Top Drawer, Shelf A',
@@ -453,6 +456,70 @@ const LANG = {
     tabToBuy: 'To-Buy',
     stockLow: 'Low stock',
     stockOut: 'Out of stock',
+    browseHeroEyebrow: 'YOUR HOME INVENTORY',
+    browseHeroLine1: 'Find it.',
+    browseHeroLine2: 'Keep track of it.',
+    browseHeroDescription: 'A clear view of what you own, where it lives, and what you added most recently.',
+    browseHeroNote: 'Your collection, all in one place',
+    browseStatTotal: 'Items in your home',
+    browseStatActive: 'active items',
+    browseStatUnique: 'One of a kind',
+    browseStatIndividual: 'individual items',
+    browseStatStock: 'Stocked goods',
+    browseStatTracked: 'tracked by quantity',
+    browseStatRecent: 'Added in 30 days',
+    browseStatRecentCaption: 'new additions',
+    browseSearchPlaceholder: 'Search items, brands, notes or locations…',
+    browseSearchHint: 'Search',
+    browseFilterSummary: 'Filter by location, category or owner',
+    browseOptional: 'Optional',
+    browseSegment: 'Segment',
+    browseContainer: 'Container',
+    browseCategory: 'Category',
+    browseOwner: 'Owner',
+    browseAiDescription: 'Describe an item by appearance, location or category. AI searches names, metadata and notes.',
+    browseAiPlaceholder: 'e.g. blue jacket in the bedroom wardrobe',
+    browseSearchWithAI: 'Search with AI',
+    browseHideAISearch: 'Hide AI Search',
+    browseCollection: 'YOUR COLLECTION',
+    browseProducts: 'Products',
+    browseMatchingItems: 'matching items',
+    browseAll: 'All',
+    browseUnique: 'Unique',
+    browseStock: 'Stock',
+    browseSortBy: 'Sort by',
+    browseSortDateAdded: 'Date added',
+    browseSortName: 'Name',
+    browseSortCategory: 'Category',
+    browseSortLocation: 'Location',
+    browseSortOwner: 'Owner',
+    browseSortNewest: 'Newest first',
+    browseSortOldest: 'Oldest first',
+    browseSortAscending: 'Ascending',
+    browseSortDescending: 'Descending',
+    browseToggleSortDirection: 'Toggle sort direction',
+    browseClearFilters: 'Clear filters',
+    browseClearAIFilter: 'Clear AI filter',
+    browseTypeStock: 'Stock item',
+    browseTypeUnique: 'One of a kind',
+    browseUntitled: 'Untitled item',
+    browseUncategorized: 'Uncategorized',
+    browseOwnerTitle: 'Owner',
+    browseLocationNotSet: 'Location not set',
+    browseDateNotSet: 'Date not set',
+    browseLowStock: 'Low stock',
+    browsePendingSync: 'Pending sync',
+    browseNew: 'NEW',
+    browseNoPhoto: 'No photo added',
+    browseExpiry: 'Expiry',
+    browseAIDetails: 'AI details',
+    browseViewDetails: 'View details',
+    browseEdit: 'Edit',
+    browseCopy: 'Copy',
+    browseCopyItem: 'Copy item',
+    browseEmptyTitle: 'No items found',
+    browseEmptyDesc: 'Try adjusting the search or filters, or add a new item.',
+    browseClearSearch: 'Clear search and filters',
   },
   'zh-Hant': {
     appTitle: '物件追蹤',
@@ -698,6 +765,70 @@ const LANG = {
     tabToBuy: '待購清單',
     stockLow: '存量不足',
     stockOut: '缺貨',
+    browseHeroEyebrow: '家居物品總覽',
+    browseHeroLine1: '一眼找到。',
+    browseHeroLine2: '輕鬆管理。',
+    browseHeroDescription: '清晰掌握你擁有的物品、存放位置，以及最近新增的項目。',
+    browseHeroNote: '所有物品，一覽無遺',
+    browseStatTotal: '家中物品',
+    browseStatActive: '件有效物品',
+    browseStatUnique: '單件物品',
+    browseStatIndividual: '件獨立物品',
+    browseStatStock: '存貨商品',
+    browseStatTracked: '按數量追蹤',
+    browseStatRecent: '近 30 日新增',
+    browseStatRecentCaption: '件新物品',
+    browseSearchPlaceholder: '搜尋物品、品牌、備註或位置…',
+    browseSearchHint: '搜尋',
+    browseFilterSummary: '按位置、分類或擁有人篩選',
+    browseOptional: '可選',
+    browseSegment: '空間',
+    browseContainer: '容器',
+    browseCategory: '分類',
+    browseOwner: '擁有人',
+    browseAiDescription: '以外觀、位置或分類描述物品；AI 會搜尋名稱、元數據及備註。',
+    browseAiPlaceholder: '例如：睡房衣櫃裡的藍色外套',
+    browseSearchWithAI: 'AI 搜尋',
+    browseHideAISearch: '收起 AI 搜尋',
+    browseCollection: '我的收藏',
+    browseProducts: '物品',
+    browseMatchingItems: '件符合條件',
+    browseAll: '全部',
+    browseUnique: '單件',
+    browseStock: '存貨',
+    browseSortBy: '排序',
+    browseSortDateAdded: '新增日期',
+    browseSortName: '名稱',
+    browseSortCategory: '分類',
+    browseSortLocation: '位置',
+    browseSortOwner: '擁有人',
+    browseSortNewest: '最新加入優先',
+    browseSortOldest: '最早加入優先',
+    browseSortAscending: '由小至大',
+    browseSortDescending: '由大至小',
+    browseToggleSortDirection: '切換排序方向',
+    browseClearFilters: '清除篩選',
+    browseClearAIFilter: '清除 AI 篩選',
+    browseTypeStock: '存貨商品',
+    browseTypeUnique: '單件物品',
+    browseUntitled: '未命名物品',
+    browseUncategorized: '未分類',
+    browseOwnerTitle: '擁有人',
+    browseLocationNotSet: '尚未設定位置',
+    browseDateNotSet: '未有日期',
+    browseLowStock: '存量偏低',
+    browsePendingSync: '待同步',
+    browseNew: '新加入',
+    browseNoPhoto: '尚未添加照片',
+    browseExpiry: '到期日',
+    browseAIDetails: 'AI 描述',
+    browseViewDetails: '查看詳情',
+    browseEdit: '編輯',
+    browseCopy: '複製',
+    browseCopyItem: '複製物品',
+    browseEmptyTitle: '找不到物品',
+    browseEmptyDesc: '試試調整搜尋或篩選條件，或新增物品。',
+    browseClearSearch: '清除搜尋及篩選',
   }
 };
 
@@ -4573,6 +4704,7 @@ function switchLanguage(lang) {
     updatePillSyncStatus();
     updateSyncStatusBadge();
     updateLoginSyncStatus();
+    renderFilteredInventoryTable();
 }
 
 function applyLanguageToDOM() {
@@ -8114,21 +8246,23 @@ function resetAISearchFilter() {
     document.getElementById('aiSearchStatus').classList.add('hidden');
     document.getElementById('aiSearchDescription').value = '';
     document.getElementById('aiSearchPanel').classList.add('hidden');
-    document.getElementById('btnToggleAILabel').textContent = 'AI Deep Search';
-    document.getElementById('aiToggleArrow').innerHTML = '&#9650;';
+    document.getElementById('btnToggleAILabel').textContent = t('aiSearch');
+    document.getElementById('aiToggleArrow').textContent = '\u25BE';
+    var aiToggle = document.getElementById('btnToggleAI');
+    if (aiToggle) aiToggle.setAttribute('aria-expanded', 'false');
     renderFilteredInventoryTable();
 }
 
 var _currentItemTypeFilter = 'all';
-var _inventorySortKey = 'name';
-var _inventorySortDir = 'asc';
+var _inventorySortKey = 'created';
+var _inventorySortDir = 'desc';
 
 function setInventorySort(key) {
     if (_inventorySortKey === key) {
         _inventorySortDir = _inventorySortDir === 'asc' ? 'desc' : 'asc';
     } else {
         _inventorySortKey = key;
-        _inventorySortDir = 'asc';
+        _inventorySortDir = key === 'created' ? 'desc' : 'asc';
     }
     updateMobileSortUI();
     renderFilteredInventoryTable();
@@ -8157,7 +8291,13 @@ function getSortValue(item, key) {
             if (item.itemType === 'stock') return (getStockLocationSummary(item) || '').toLowerCase();
             return [(item.segment || ''), (item.container || ''), (item.subContainer || '')].join('|').toLowerCase();
         case 'owner':    return (item.owner || 'Default').toLowerCase();
-        case 'created':  return item.createdAt || item.timestamp || '';
+        case 'created': {
+            var rawCreated = String(item.createdAt || item.timestamp || '').trim();
+            if (!rawCreated) return 0;
+            var normalizedCreated = rawCreated.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T');
+            var createdTime = Date.parse(normalizedCreated);
+            return Number.isFinite(createdTime) ? createdTime : 0;
+        }
         default: return '';
     }
 }
@@ -8167,7 +8307,7 @@ function onMobileSortChange() {
     var sel = document.getElementById('mobileSortSelect');
     if (!sel) return;
     _inventorySortKey = sel.value;
-    _inventorySortDir = 'asc';
+    _inventorySortDir = _inventorySortKey === 'created' ? 'desc' : 'asc';
     updateMobileSortUI();
     renderFilteredInventoryTable();
 }
@@ -8182,7 +8322,12 @@ function updateMobileSortUI() {
     var sel = document.getElementById('mobileSortSelect');
     var btn = document.getElementById('mobileSortDirBtn');
     if (sel) sel.value = _inventorySortKey;
-    if (btn) btn.textContent = _inventorySortDir === 'asc' ? '\u25B2 Asc' : '\u25BC Desc';
+    if (btn) {
+        btn.textContent = _inventorySortKey === 'created'
+            ? t(_inventorySortDir === 'desc' ? 'browseSortNewest' : 'browseSortOldest')
+            : t(_inventorySortDir === 'asc' ? 'browseSortAscending' : 'browseSortDescending');
+        btn.setAttribute('aria-label', t('browseToggleSortDirection'));
+    }
 }
 
 function setItemTypeFilter(filter) {
@@ -8193,6 +8338,9 @@ function setItemTypeFilter(filter) {
     btnAll.className = filter === 'all' ? 'btn btn-xs btn-dark rounded-none' : 'btn btn-xs btn-secondary rounded-none';
     btnUnique.className = filter === 'unique' ? 'btn btn-xs btn-primary rounded-none' : 'btn btn-xs btn-secondary rounded-none';
     btnStock.className = filter === 'stock' ? 'btn btn-xs btn-dark-amber rounded-none' : 'btn btn-xs btn-secondary rounded-none';
+    btnAll.setAttribute('aria-pressed', filter === 'all' ? 'true' : 'false');
+    btnUnique.setAttribute('aria-pressed', filter === 'unique' ? 'true' : 'false');
+    btnStock.setAttribute('aria-pressed', filter === 'stock' ? 'true' : 'false');
     renderFilteredInventoryTable();
 }
 
@@ -8210,14 +8358,17 @@ function clearAllBrowseFilters() {
 function toggleAIPanel() {
     var panel = document.getElementById('aiSearchPanel');
     var arrow = document.getElementById('aiToggleArrow');
+    var toggle = document.getElementById('btnToggleAI');
     if (panel.classList.contains('hidden')) {
         panel.classList.remove('hidden');
         arrow.textContent = '\u25B2';
-        document.getElementById('btnToggleAILabel').textContent = 'Hide AI Search';
+        document.getElementById('btnToggleAILabel').textContent = t('browseHideAISearch');
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
     } else {
         panel.classList.add('hidden');
-        arrow.textContent = '\u25C0';
-        document.getElementById('btnToggleAILabel').textContent = 'AI Deep Search';
+        arrow.textContent = '\u25BE';
+        document.getElementById('btnToggleAILabel').textContent = t('aiSearch');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
     }
 }
 
@@ -8734,6 +8885,35 @@ function renderClassificationDirectoryTree() {
     }
 }
 
+function formatInventoryAddedDate(item) {
+    var createdAt = getSortValue(item, 'created');
+    if (!createdAt) return t('browseDateNotSet');
+    var locale = appState && appState.language === 'zh-Hant' ? 'zh-Hant-HK' : 'en-GB';
+    try {
+        return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(createdAt));
+    } catch (e) {
+        return new Date(createdAt).toLocaleDateString();
+    }
+}
+
+function updateBrowseOverview() {
+    var active = (appState.inventory || []).filter(function(item) {
+        return !item.deletedAt && !(item.itemType === 'stock' && isStockItemOutOfStock(item));
+    });
+    var recentCutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);
+    var recentCount = active.filter(function(item) { return getSortValue(item, 'created') >= recentCutoff; }).length;
+    var values = {
+        browseStatTotalCount: active.length,
+        browseStatUniqueCount: active.filter(function(item) { return item.itemType !== 'stock'; }).length,
+        browseStatStockCount: active.filter(function(item) { return item.itemType === 'stock'; }).length,
+        browseStatRecentCount: recentCount
+    };
+    Object.keys(values).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = values[id].toLocaleString();
+    });
+}
+
 function renderFilteredInventoryTable() {
     var tableBody = document.getElementById('inventoryTableDataRows');
     var cardList = document.getElementById('inventoryCardListMobile');
@@ -8753,7 +8933,12 @@ function renderFilteredInventoryTable() {
         if (_currentItemTypeFilter === 'unique' && item.itemType !== 'unique') return false;
         if (_currentItemTypeFilter === 'stock' && item.itemType !== 'stock') return false;
         if (item.itemType === 'stock' && isStockItemOutOfStock(item)) return false;
-        var matchQuery = item.name.toLowerCase().includes(query) || item.remarks.toLowerCase().includes(query);
+        var searchLocation = item.itemType === 'stock'
+            ? getStockLocationSummary(item)
+            : [item.segment, item.container, item.subContainer].filter(Boolean).join(' ');
+        var searchableText = [item.name, item.brand, item.remarks, item.category, item.owner, item.aiMetadata, searchLocation]
+            .map(function(value) { return String(value || '').toLowerCase(); }).join(' ');
+        var matchQuery = !query || searchableText.includes(query);
         var matchCat = !catFilter || item.category === catFilter || item.category.startsWith(catFilter + ' > ');
         var matchOwner = !ownerFilter || (item.owner || 'Default') === ownerFilter;
         var matchSeg = true;
@@ -8776,9 +8961,11 @@ function renderFilteredInventoryTable() {
         var vb = getSortValue(b, _inventorySortKey);
         if (va < vb) return _inventorySortDir === 'asc' ? -1 : 1;
         if (va > vb) return _inventorySortDir === 'asc' ? 1 : -1;
+        if (_inventorySortKey === 'created') return (a.name || '').localeCompare(b.name || '');
         return 0;
     });
 
+    updateBrowseOverview();
     document.getElementById('inventoryMetricCount').innerText = targets.length;
 
     tableBody.innerHTML = '';
@@ -8786,9 +8973,9 @@ function renderFilteredInventoryTable() {
 
     var emptyHtml = emptyStateHTML(
         '<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/><circle cx="11" cy="11" r="8"/>',
-        'Nothing here yet',
-        'Try adjusting your filters or add a new item',
-        'Clear filters', 'clearAllBrowseFilters()'
+        t('browseEmptyTitle'),
+        t('browseEmptyDesc'),
+        t('browseClearSearch'), 'clearAllBrowseFilters()'
     );
 
     if (targets.length === 0) {
@@ -8835,48 +9022,78 @@ function renderFilteredInventoryTable() {
 
     if (cardList) {
         targets.forEach(function(item) {
-            var card = document.createElement('div');
-            card.className = 'inv-card';
-            card.setAttribute('onclick', 'showItemDetail(\'' + item.id + '\')');
-
-            var locDisplay = '';
-            if (item.itemType === 'stock') {
-                locDisplay = '<div class="inv-card-location">\uD83D\uDCCD ' + getStockLocationSummary(item) + '</div>';
-            } else {
-                var locationParts = [item.segment, item.container];
-                if (item.subContainer) locationParts.push(item.subContainer);
-                locDisplay = '<div class="inv-card-location">\uD83D\uDCCD ' + locationParts.join(' / ') + '</div>';
-            }
+            var card = document.createElement('article');
+            card.className = 'browse-product-card';
+            var itemId = safeAttr(item.id || '');
+            var itemName = safeStr(item.name || t('browseUntitled'));
+            var categoryName = safeStr(item.category || t('browseUncategorized'));
+            var categoryValue = safeAttr(item.category || '');
+            var ownerName = item.owner || t('defaultUser');
+            var createdAt = getSortValue(item, 'created');
+            var isRecent = createdAt > 0 && createdAt >= Date.now() - (30 * 24 * 60 * 60 * 1000);
+            var isStock = item.itemType === 'stock';
+            var itemTypeLabel = t(isStock ? 'browseTypeStock' : 'browseTypeUnique');
+            var locationText = isStock
+                ? (getStockLocationSummary(item) || t('browseLocationNotSet'))
+                : [item.segment, item.container, item.subContainer].filter(Boolean).join(' / ');
+            if (!locationText) locationText = t('browseLocationNotSet');
 
             var stockHtml = '';
-            if (item.itemType === 'stock') {
-                var tot = getTotalStockQuantity(item);
-                var isLow = isStockItemLow(item);
-                stockHtml = '<span class="inv-card-stock ' + (isLow ? 'inv-card-stock-low' : 'inv-card-stock-normal') + '">\uD83D\uDCE6 ' + tot + ' ' + (item.uom || 'pcs') + (isLow ? ' \u26A0 Low' : '') + '</span>';
+            if (isStock) {
+                var totalQty = getTotalStockQuantity(item);
+                var lowStock = isStockItemLow(item);
+                stockHtml = '<span class="browse-product-stock ' + (lowStock ? 'is-low' : '') + '">' +
+                    '<span class="browse-stock-dot"></span>' + safeStr(totalQty) + ' ' + safeStr(item.uom || 'pcs') +
+                    (lowStock ? ' <b>' + t('browseLowStock') + '</b>' : '') + '</span>';
             }
 
-            var expiryHtml = '';
-            if (item.itemType !== 'stock' && item.expiryDate) {
-                expiryHtml = '<span class="inv-card-expiry">\u23F3 ' + item.expiryDate + '</span>';
-            }
+            var rawImageUrl = item.imageThumbUrl || item.imageUrl || '';
+            var imageKey = item.imageThumbKey || item.imageFullKey || '';
+            var hasItemImage = Boolean(imageKey || (rawImageUrl && rawImageUrl.indexOf('placehold.co') === -1));
+            var imageSrc = escapeHtml(getRenderableImageSrc(item, true) || '');
+            var syncPending = !appState.meta.lastSyncedAt || !item.updatedAt || item.updatedAt > appState.meta.lastSyncedAt;
+            var expiryHtml = item.itemType !== 'stock' && item.expiryDate
+                ? '<span class="browse-product-expiry">' + t('browseExpiry') + ' ' + safeStr(item.expiryDate) + '</span>' : '';
+            var remarksHtml = item.remarks
+                ? '<p class="browse-product-remarks">' + safeStr(item.remarks) + '</p>' : '';
 
             card.innerHTML =
-                '<img src="' + getRenderableImageSrc(item, true) + '" class="inv-card-img" onerror="this.src=\'https://placehold.co/100?text=Error\'">'
-                + '<div class="inv-card-body">'
-                + '<div class="inv-card-name">' + item.name + '</div>'
-                + (item.brand ? '<div class="inv-card-brand">' + item.brand + '</div>' : '')
-                + '<span class="inv-card-category">' + item.category + '</span>'
-                + locDisplay
-                + '<div class="inv-card-meta">'
-                + '<span class="inv-card-owner">\uD83D\uDC64 ' + (item.owner || 'Default') + '</span>'
-                + (stockHtml ? stockHtml : '')
-                + (expiryHtml ? expiryHtml : '')
-                + '</div></div>'
-                + '<div class="inv-card-actions">'
-                + '<button class="inv-card-btn inv-card-btn-view" onclick="event.stopPropagation(); showItemDetail(\'' + item.id + '\')">View</button>'
-                + '<button class="inv-card-btn inv-card-btn-edit" onclick="event.stopPropagation(); setupItemModificationContext(\'' + item.id + '\')">Edit</button>'
-                + '</div>';
+                '<div class="browse-product-visual ' + (hasItemImage ? 'has-image' : 'is-placeholder') + '">' +
+                    '<div class="browse-product-image-placeholder"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 20"></path></svg><span>' + t('browseNoPhoto') + '</span></div>' +
+                    (hasItemImage ? '<img class="browse-product-image" src="' + imageSrc + '" alt="' + itemName + '" loading="lazy" onerror="this.remove();this.parentElement.classList.add(\'is-placeholder\')">' : '') +
+                    '<span class="browse-product-type">' + itemTypeLabel + '</span>' +
+                    (isRecent ? '<span class="browse-product-new">' + t('browseNew') + '</span>' : '') +
+                    (syncPending ? '<span class="browse-product-sync" title="' + t('browsePendingSync') + '">' + t('browsePendingSync') + '</span>' : '') +
+                '</div>' +
+                '<div class="browse-product-content">' +
+                    '<div class="browse-product-heading">' +
+                        '<div class="browse-product-title-group">' +
+                            '<button type="button" class="browse-product-name" onclick="showItemDetail(\'' + itemId + '\')">' + itemName + '</button>' +
+                            (item.brand ? '<p class="browse-product-brand">' + safeStr(item.brand) + '</p>' : '') +
+                        '</div>' +
+                        '<span class="browse-product-added">' + safeStr(formatInventoryAddedDate(item)) + '</span>' +
+                    '</div>' +
+                    '<button type="button" class="browse-product-category" onclick="filterBy(\'category\',\'' + categoryValue + '\')">' + categoryName + '</button>' +
+                    '<p class="browse-product-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>' + safeStr(locationText) + '</span></p>' +
+                    '<div class="browse-product-meta">' +
+                        '<span class="browse-product-owner" title="' + t('browseOwnerTitle') + '">' + safeStr(ownerName) + '</span>' +
+                        stockHtml + expiryHtml +
+                        (item.aiMetadata ? '<span class="browse-product-ai">' + t('browseAIDetails') + '</span>' : '') +
+                    '</div>' +
+                    remarksHtml +
+                    '<div class="browse-product-actions">' +
+                        '<button type="button" class="browse-action-view" onclick="showItemDetail(\'' + itemId + '\')">' + t('browseViewDetails') + '</button>' +
+                        '<button type="button" class="browse-action-edit" onclick="setupItemModificationContext(\'' + itemId + '\')">' + t('browseEdit') + '</button>' +
+                        '<button type="button" class="browse-action-copy" aria-label="' + t('browseCopy') + ' ' + itemName + '" title="' + t('browseCopyItem') + '" onclick="copyItemToNew(\'' + itemId + '\')">' + t('browseCopy') + '</button>' +
+                    '</div>' +
+                '</div>';
             cardList.appendChild(card);
+            if (hasItemImage && imageKey && !rawImageUrl) {
+                var imageEl = card.querySelector('.browse-product-image');
+                loadImageIntoCache(imageKey).then(function(url) {
+                    if (url && imageEl && imageEl.isConnected) imageEl.src = url;
+                }).catch(function() {});
+            }
         });
     }
     updateInventorySortIndicators();

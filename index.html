@@ -21,7 +21,7 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-20 md:pb-0">
     <div id="syncToast" class="info"></div>
@@ -487,83 +487,81 @@
             </div>
         </section>
 
-        <section id="tab-inventory" class="tab-panel hidden-panel">
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-4">
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-3">
-                    <div class="flex-1">
-                        <input type="text" id="filterSearchQuery" oninput="renderFilteredInventoryTable()" placeholder="Search by name or remarks..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
-                    </div>
-                    <button onclick="toggleAIPanel()" id="btnToggleAI" class="flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg px-3 py-2 transition-colors whitespace-nowrap">
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
-                        <span id="btnToggleAILabel">AI Deep Search</span>
-                        <span id="aiToggleArrow" class="text-[10px] transition-transform duration-200">&#9650;</span>
+        <section id="tab-inventory" class="tab-panel hidden-panel browse-page">
+            <div class="browse-hero">
+                <div class="browse-hero-copy">
+                    <p class="browse-eyebrow" data-i18n="browseHeroEyebrow">YOUR HOME INVENTORY</p>
+                    <h2><span class="browse-hero-title-line" data-i18n="browseHeroLine1">Find it.</span><br><span class="browse-hero-title-accent" data-i18n="browseHeroLine2">Keep track of it.</span></h2>
+                    <p class="browse-hero-description" data-i18n="browseHeroDescription">A clear view of what you own, where it lives, and what you added most recently.</p>
+                    <div class="browse-hero-note"><span></span><span data-i18n="browseHeroNote">Your collection, all in one place</span></div>
+                </div>
+                <div class="browse-stats-grid" aria-label="Inventory overview">
+                    <article class="browse-stat-card browse-stat-primary"><span data-i18n="browseStatTotal">Items in your home</span><strong id="browseStatTotalCount">0</strong><small data-i18n="browseStatActive">active items</small></article>
+                    <article class="browse-stat-card"><span data-i18n="browseStatUnique">One of a kind</span><strong id="browseStatUniqueCount">0</strong><small data-i18n="browseStatIndividual">individual items</small></article>
+                    <article class="browse-stat-card"><span data-i18n="browseStatStock">Stocked goods</span><strong id="browseStatStockCount">0</strong><small data-i18n="browseStatTracked">tracked by quantity</small></article>
+                    <article class="browse-stat-card browse-stat-recent"><span data-i18n="browseStatRecent">Added in 30 days</span><strong id="browseStatRecentCount">0</strong><small data-i18n="browseStatRecentCaption">new additions</small></article>
+                </div>
+            </div>
+
+            <div class="browse-control-panel">
+                <div class="browse-search-row">
+                    <label class="browse-search-box" for="filterSearchQuery">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                        <input type="search" id="filterSearchQuery" oninput="renderFilteredInventoryTable()" data-i18n-placeholder="browseSearchPlaceholder" placeholder="Search items, brands, notes or locations…" autocomplete="off">
+                        <span class="browse-search-hint" data-i18n="browseSearchHint">Search</span>
+                    </label>
+                    <button onclick="toggleAIPanel()" id="btnToggleAI" class="browse-ai-button" aria-controls="aiSearchPanel" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 9.7 9.7 3 12l6.7 2.3L12 21l2.3-6.7L21 12l-6.7-2.3L12 3Z"></path></svg>
+                        <span id="btnToggleAILabel" data-i18n="aiSearch">AI Search</span><span id="aiToggleArrow" aria-hidden="true">&#9662;</span>
                     </button>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-                    <select id="filterSegmentSelect" onchange="syncFilterContainersDropdown(); renderFilteredInventoryTable();" class="text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"><option value="">All Segments</option></select>
-                    <select id="filterContainerSelect" onchange="renderFilteredInventoryTable()" class="text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"><option value="">All Containers</option></select>
-                    <select id="filterCategorySelect" onchange="renderFilteredInventoryTable()" class="text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"><option value="">All Categories</option></select>
-                    <select id="filterOwnerSelect" onchange="renderFilteredInventoryTable()" class="text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"><option value="">All Owners</option></select>
-                </div>
-
-                <div class="flex items-center justify-between">
-                    <span id="aiSearchStatus" class="text-xs text-indigo-500 font-medium hidden"></span>
-                    <button onclick="resetAISearchFilter()" id="btnResetAISearch" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 font-medium px-2.5 py-1 rounded-lg border border-amber-200 transition-colors hidden whitespace-nowrap">Clear AI Filter</button>
-                    <button onclick="clearAllBrowseFilters()" id="btnClearAllFilters" class="text-xs text-slate-500 hover:text-slate-700 border border-slate-300 rounded-lg px-3 py-1.5 font-medium transition-colors whitespace-nowrap hidden">Clear Filters</button>
-                    <div class="flex items-center gap-2 ml-auto">
-                        <div class="flex rounded-lg border border-slate-200 overflow-hidden">
-                            <button onclick="setItemTypeFilter('all')" id="btnFilterAll" class="text-[10px] font-medium px-2.5 py-1.5 bg-slate-800 text-white transition-colors">All</button>
-                            <button onclick="setItemTypeFilter('unique')" id="btnFilterUnique" class="text-[10px] font-medium px-2.5 py-1.5 bg-white text-slate-500 transition-colors">Unique</button>
-                            <button onclick="setItemTypeFilter('stock')" id="btnFilterStock" class="text-[10px] font-medium px-2.5 py-1.5 bg-white text-slate-500 transition-colors">Stock</button>
-                        </div>
-                        <span class="text-xs font-bold text-slate-400 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-                            <span id="inventoryMetricCount" class="text-blue-600 font-extrabold text-sm">0</span> items
-                        </span>
+                <details class="browse-filter-drawer">
+                    <summary><span class="browse-filter-summary-icon">+</span><span data-i18n="browseFilterSummary">Filter by location, category or owner</span><span class="browse-filter-summary-note" data-i18n="browseOptional">Optional</span></summary>
+                    <div class="browse-filter-grid">
+                        <label><span data-i18n="browseSegment">Segment</span><select id="filterSegmentSelect" onchange="syncFilterContainersDropdown(); renderFilteredInventoryTable();"><option value="">All Segments</option></select></label>
+                        <label><span data-i18n="browseContainer">Container</span><select id="filterContainerSelect" onchange="renderFilteredInventoryTable()"><option value="">All Containers</option></select></label>
+                        <label><span data-i18n="browseCategory">Category</span><select id="filterCategorySelect" onchange="renderFilteredInventoryTable()"><option value="">All Categories</option></select></label>
+                        <label><span data-i18n="browseOwner">Owner</span><select id="filterOwnerSelect" onchange="renderFilteredInventoryTable()"><option value="">All Owners</option></select></label>
                     </div>
-                </div>
-
-                <div id="aiSearchPanel" class="mt-3 pt-3 border-t border-slate-100 hidden">
-                    <p class="text-[11px] text-slate-500 mb-2">Describe items by appearance, location, or category — AI will find matches across names, AI metadata, and remarks.</p>
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="aiSearchDescription" placeholder="e.g. 'blue jacket in bedroom wardrobe' or 'summer clothes'" class="flex-1 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <button onclick="performAISearch()" id="btnAISearch" class="btn btn-sm btn-indigo-fill whitespace-nowrap flex-none self-center h-11 px-4">AI Search</button>
+                </details>
+                <div id="aiSearchPanel" class="browse-ai-panel hidden">
+                    <p data-i18n="browseAiDescription">Describe an item by appearance, location or category. AI searches names, metadata and notes.</p>
+                    <div class="browse-ai-search-row">
+                        <input type="text" id="aiSearchDescription" data-i18n-placeholder="browseAiPlaceholder" placeholder="e.g. blue jacket in the bedroom wardrobe">
+                        <button onclick="performAISearch()" id="btnAISearch" class="btn btn-sm btn-indigo-fill" data-i18n="browseSearchWithAI">Search with AI</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Mobile sort control -->
-            <div class="flex items-center gap-2 px-3 pt-2 pb-1 md:hidden">
-                <label class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">Sort</label>
-                <select id="mobileSortSelect" onchange="onMobileSortChange()" class="text-xs border border-slate-300 rounded-lg px-2 py-1.5 flex-1 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                    <option value="name">Name</option>
-                    <option value="category">Category</option>
-                    <option value="location">Location</option>
-                    <option value="owner">Owner</option>
-                    <option value="created">Date Added</option>
-                </select>
-                <button id="mobileSortDirBtn" onclick="onMobileSortDirToggle()" class="text-[10px] font-semibold px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition-colors whitespace-nowrap min-w-[40px]">▲ Asc</button>
-            </div>
-
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
-                <div class="overflow-x-auto max-h-[60vh] overflow-y-auto hidden md:block">
-                    <table class="w-full text-left border-collapse min-w-[800px]">
-                        <thead class="sticky top-0 z-10">
-                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                                <th class="px-4 py-3 w-20 text-center">Visual</th>
-                                <th class="px-4 py-3" data-sort-key="name" aria-sort="ascending"><button type="button" onclick="setInventorySort('name')" class="sort-header w-full text-left uppercase tracking-wider font-bold text-xs text-slate-500 hover:text-slate-900 focus:outline-none focus:text-blue-600 transition-colors">Asset Item Details<span class="sort-arrow"> ▲</span></button></th>
-                                <th class="px-4 py-3" data-sort-key="category"><button type="button" onclick="setInventorySort('category')" class="sort-header w-full text-left uppercase tracking-wider font-bold text-xs text-slate-500 hover:text-slate-900 focus:outline-none focus:text-blue-600 transition-colors">Classification<span class="sort-arrow"></span></button></th>
-                                <th class="px-4 py-3" data-sort-key="location"><button type="button" onclick="setInventorySort('location')" class="sort-header w-full text-left uppercase tracking-wider font-bold text-xs text-slate-500 hover:text-slate-900 focus:outline-none focus:text-blue-600 transition-colors">Location<span class="sort-arrow"></span></button></th>
-                                <th class="px-4 py-3 w-16 text-center" data-sort-key="owner"><button type="button" onclick="setInventorySort('owner')" class="sort-header w-full text-center uppercase tracking-wider font-bold text-xs text-slate-500 hover:text-slate-900 focus:outline-none focus:text-blue-600 transition-colors">Owner<span class="sort-arrow"></span></button></th>
-                                <th class="px-4 py-3 w-40" data-sort-key="created"><button type="button" onclick="setInventorySort('created')" class="sort-header w-full text-left uppercase tracking-wider font-bold text-xs text-slate-500 hover:text-slate-900 focus:outline-none focus:text-blue-600 transition-colors">Created<span class="sort-arrow"></span></button></th>
-                                <th class="px-3 py-3 w-20 text-center">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="inventoryTableDataRows" class="text-sm divide-y divide-slate-100"></tbody>
-                    </table>
+            <div class="browse-list-heading">
+                <div class="browse-list-title">
+                    <p class="browse-eyebrow browse-eyebrow-light" data-i18n="browseCollection">YOUR COLLECTION</p>
+                    <h3 data-i18n="browseProducts">Products</h3>
+                    <p><span id="inventoryMetricCount">0</span> <span data-i18n="browseMatchingItems">matching items</span></p>
                 </div>
-                <div id="inventoryCardListMobile" class="block md:hidden max-h-[60vh] overflow-y-auto p-3 space-y-2"></div>
+                <div class="browse-list-controls" role="group" aria-label="Browse controls">
+                    <div class="browse-type-toggle" role="group" aria-label="Filter item type">
+                        <button onclick="setItemTypeFilter('all')" id="btnFilterAll" class="btn btn-xs btn-dark rounded-none" aria-pressed="true" data-i18n="browseAll">All</button>
+                        <button onclick="setItemTypeFilter('unique')" id="btnFilterUnique" class="btn btn-xs btn-secondary rounded-none" aria-pressed="false" data-i18n="browseUnique">Unique</button>
+                        <button onclick="setItemTypeFilter('stock')" id="btnFilterStock" class="btn btn-xs btn-secondary rounded-none" aria-pressed="false" data-i18n="browseStock">Stock</button>
+                    </div>
+                    <label class="browse-sort-control"><span data-i18n="browseSortBy">Sort by</span>
+                        <select id="mobileSortSelect" onchange="onMobileSortChange()">
+                            <option value="created" selected data-i18n="browseSortDateAdded">Date added</option>
+                            <option value="name" data-i18n="browseSortName">Name</option>
+                            <option value="category" data-i18n="browseSortCategory">Category</option>
+                            <option value="location" data-i18n="browseSortLocation">Location</option>
+                            <option value="owner" data-i18n="browseSortOwner">Owner</option>
+                        </select>
+                    </label>
+                    <button id="mobileSortDirBtn" onclick="onMobileSortDirToggle()" class="browse-sort-direction" aria-label="Toggle sort direction">Newest first</button>
+                    <button onclick="clearAllBrowseFilters()" id="btnClearAllFilters" class="browse-clear-filters hidden" data-i18n="browseClearFilters">Clear filters</button>
+                    <button onclick="resetAISearchFilter()" id="btnResetAISearch" class="browse-clear-ai hidden" data-i18n="browseClearAIFilter">Clear AI filter</button>
+                </div>
             </div>
+            <div class="browse-feedback-row"><span id="aiSearchStatus" class="hidden"></span></div>
+            <div class="browse-product-grid" id="inventoryCardListMobile" aria-live="polite"></div>
+            <div class="hidden" aria-hidden="true"><table><tbody id="inventoryTableDataRows"></tbody></table></div>
         </section>
 
         <div id="cloudSettingsModal" class="fixed inset-0 bg-black/50 z-[9997] flex items-start justify-center p-4 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cloudSettingsTitle" onclick="closeCloudSettings(event)" style="padding-top:calc(env(safe-area-inset-top,0px) + 1rem)">
@@ -829,7 +827,7 @@
     </nav>
 
     <script src="sync-core.js?v=3"></script>
-    <script src="app.js?v=13"></script>
+    <script src="app.js?v=14"></script>
 
     <button id="btnFab" onclick="quickAddAsset()" class="quick-add-fab fixed right-6 w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-xl flex items-center justify-center z-50 transition-transform hover:scale-110 active:scale-95" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);" title="Quick Add Asset">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
