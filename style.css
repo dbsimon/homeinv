@@ -314,6 +314,7 @@ textarea, select {
 
 @media (prefers-reduced-motion: reduce) {
     .toast-spinner { animation: none; }
+    .pill-syncing, .pill-pending { animation: none; }
 }
 
 /* Toast spinner */
@@ -960,7 +961,9 @@ thead.sticky th {
 
 /* ===== Unified Sync Status Pill ===== */
 .sync-pill {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 3px 10px;
     border-radius: 20px;
     font-size: 10px;
@@ -969,6 +972,10 @@ thead.sticky th {
     white-space: nowrap;
     transition: all 0.2s ease;
     border: 1px solid transparent;
+    font-family: inherit;
+    line-height: 1.3;
+    appearance: none;
+    -webkit-appearance: none;
     user-select: none;
 }
 .sync-pill:focus-visible {
@@ -1002,6 +1009,15 @@ thead.sticky th {
     background: #fef2f2;
     color: #b91c1c;
     border-color: #fecaca;
+}
+@media (max-width: 767px) {
+    #syncStatusPillMobile {
+        max-width: 96px;
+        padding-left: 6px;
+        padding-right: 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }
 @keyframes pillPulse {
     0%, 100% { opacity: 1; }

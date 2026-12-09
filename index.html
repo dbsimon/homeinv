@@ -139,7 +139,7 @@
                 <h1 class="text-sm font-bold tracking-tight text-slate-900 truncate" data-i18n="appTitle">Find My Item</h1>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
-                <button type="button" id="syncStatusPillMobile" class="sync-pill pill-synced text-[10px]" aria-live="polite" onclick="if(this.classList.contains('pill-pending')||this.classList.contains('pill-offline'))bootSyncManager();if(this.classList.contains('pill-conflict'))openCloudSettings()" data-i18n-title="syncPillTitle" title="Tap to sync">Synced</button>
+                <button type="button" id="syncStatusPillMobile" class="sync-pill pill-syncing text-[10px]" aria-live="polite" onclick="activateSyncStatusPill(this)" data-i18n="syncStatusChecking" data-i18n-title="syncPillTitle" title="Tap to sync">Checking…</button>
                 <button onclick="toggleOverflowMenu(event, this)" class="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors flex-shrink-0" aria-label="Menu">
                     <svg class="h-5 w-5 text-slate-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
                 </button>
@@ -156,7 +156,7 @@
                 <h1 class="text-sm font-bold tracking-tight text-slate-900 truncate" data-i18n="appTitle">Find My Item</h1>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
-                <button type="button" id="syncStatusPill" class="sync-pill pill-synced" aria-live="polite" onclick="if(this.classList.contains('pill-pending')||this.classList.contains('pill-offline'))bootSyncManager();if(this.classList.contains('pill-conflict'))openCloudSettings()" data-i18n-title="syncPillTitle" title="Tap to sync">Synced</button>
+                <button type="button" id="syncStatusPill" class="sync-pill pill-syncing" aria-live="polite" onclick="activateSyncStatusPill(this)" data-i18n="syncStatusChecking" data-i18n-title="syncPillTitle" title="Tap to sync">Checking…</button>
                 <select id="headerUserSelect" onchange="switchCurrentUser(this.value)" class="text-xs border border-slate-200 rounded-md px-2 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50 text-slate-700 font-medium max-w-[100px]"></select>
                 <button onclick="switchLanguage(appState.language==='en'?'zh-Hant':'en')" class="text-[10px] bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-md px-2 py-1.5 text-slate-600 font-medium transition-colors flex-shrink-0">中/EN</button>
                 <button id="btnHeaderSyncNow" onclick="bootSyncManager()" title="Sync from Google Sheet" class="btn-sync-refresh text-[10px] bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md px-2 py-1.5 text-blue-600 font-medium transition-colors flex-shrink-0"><span>↻</span></button>
@@ -577,7 +577,7 @@
         <section id="tab-cloud">
             <div class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4">Pipeline Credentials <span id="syncStatusBadge" class="text-[10px] text-slate-400 font-medium ml-2">Saved locally</span></h2>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4">Pipeline Credentials <span id="syncStatusBadge" class="text-[10px] text-slate-400 font-medium ml-2" data-i18n="syncStatusChecking">Checking…</span></h2>
                     <div id="syncAlertRow" class="hidden rounded-lg p-3 mb-4 text-xs font-medium"></div>
                     <div class="space-y-4">
                         <div>
@@ -649,9 +649,9 @@
                     </div>
                 </div>
 
-                <div id="conflictResolutionPanel" class="bg-white p-5 rounded-xl border border-amber-300 bg-amber-50/30 shadow-sm hidden">
+                <div id="conflictResolutionPanel" class="bg-white p-5 rounded-xl border border-amber-300 bg-amber-50/30 shadow-sm hidden" tabindex="-1" aria-labelledby="conflictResolutionTitle">
                     <div class="flex justify-between items-center mb-3">
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-amber-600">Sync Conflicts <span id="conflictCountBadge" class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold ml-2">0</span></h2>
+                        <h2 id="conflictResolutionTitle" class="text-sm font-bold uppercase tracking-wider text-amber-600">Sync Conflicts <span id="conflictCountBadge" class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold ml-2">0</span></h2>
                         <button onclick="refreshConflictList()" class="text-[10px] text-amber-600 hover:text-amber-800 font-medium">Refresh</button>
                     </div>
                     <p class="text-xs text-slate-500 mb-3">These items were edited on another device while you had pending changes. Choose which version to keep for each conflict.</p>
